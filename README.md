@@ -69,3 +69,7 @@ The benchmark uses four synthetic cases and is a smoke evaluation, not evidence 
 - How does a human approval gate affect simulated response execution?
 
 See `docs/RESEARCH_PROTOCOL.md`, `docs/ARCHITECTURE.md` and `docs/THREAT_MODEL.md`.
+
+## Status
+
+Version 0.1.0, prototype. 5 tests pass; the API test runs once the dev extras are installed (`pip install -e ".[dev]"`). Incidents are synthetic; the workbench never scans or touches live systems.

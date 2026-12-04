@@ -24,8 +24,16 @@ def put(table, key, payload):
     if table not in keys:
         raise ValueError("Unsupported table")
     with connect() as conn:
-        conn.execute(f"INSERT OR REPLACE INTO {table} ({keys[table]}, payload) VALUES (?, ?)",
-                     (key, json.dumps(payload)))
+        if table == "cases":
+            conn.execute("INSERT OR REPLACE INTO cases (case_id, payload) VALUES (?, ?)",
+                         (key, json.dumps(payload)))
+        else:
+            # plans and audit events belong to a case; store its id so for_case() can find them
+            case_id = payload.get("case_id")
+            if not case_id:
+                raise ValueError(f"{table} payload needs a case_id")
+            conn.execute(f"INSERT OR REPLACE INTO {table} ({keys[table]}, case_id, payload) VALUES (?, ?, ?)",
+                         (key, case_id, json.dumps(payload)))
 
 def get(table, key):
     keys = {"cases": "case_id", "plans": "plan_id", "audit": "event_id"}
