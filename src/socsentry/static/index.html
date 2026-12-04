@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SOCSENTRY AgentOps</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#e8eef7;background:#0b1220}*{box-sizing:border-box}
+body{margin:0}header{padding:26px 5vw;background:#101a2b;border-bottom:1px solid #29384e}
+h1{margin:0;font-size:26px;letter-spacing:.04em}header p,.muted{color:#9fb0c6}
+main{max-width:1200px;margin:28px auto;padding:0 22px}.notice{padding:14px;background:#2b2415;border:1px solid #725b2b;border-radius:10px;color:#f5d99a;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}.panel{background:#121e30;border:1px solid #29384e;border-radius:14px;padding:18px}
+h2{font-size:17px;margin-top:0}.case{padding:14px;border:1px solid #2a3a52;border-radius:10px;margin:10px 0;background:#0f1928}
+button{background:#2c6bed;color:white;border:0;border-radius:8px;padding:9px 12px;cursor:pointer;font-weight:600;margin:8px 6px 0 0}
+button.alt{background:#304158}.pill{display:inline-block;padding:3px 8px;border-radius:20px;background:#243954;color:#bcd5ff;font-size:11px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0a1320;padding:12px;border-radius:8px;max-height:460px;overflow:auto}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>SOCSENTRY <span style="color:#70a5ff">AGENTOPS</span></h1>
+<p>Agentic incident triage · evidence-led investigation · human-approved simulation</p></header>
+<main><div class="notice"><b>Simulation boundary:</b> synthetic incidents only. No real accounts, endpoints, files or networks are accessed or modified.</div>
+<div class="grid"><section class="panel"><h2>Incident queue</h2><div id="cases">Loading…</div>
+<button class="alt" onclick="seed()">Load synthetic scenarios</button><button class="alt" onclick="loadCases()">Refresh</button></section>
+<section class="panel"><h2>Investigation workspace</h2><p class="muted">Run the agent workflow, review the plan, then approve it before simulated execution.</p>
+<div id="planActions"></div><pre id="output">No investigation selected.</pre></section></div></main>
+<script>
+let plan=null;
+async function api(path,method="GET"){let r=await fetch(path,{method});let d=await r.json();if(!r.ok)throw Error(d.detail||"Request failed");return d}
+async function loadCases(){try{let cs=await api("/api/cases");document.getElementById("cases").innerHTML=cs.map(c=>`<div class="case"><b>${c.case_id} · ${c.title}</b><p class="muted">${c.description}</p><span class="pill">${c.category} · ${c.status}</span><br><button onclick="investigate('${c.case_id}')">Investigate</button><button class="alt" onclick="audit('${c.case_id}')">Audit trail</button></div>`).join("")||"No cases loaded."}catch(e){document.getElementById("cases").textContent=e.message}}
+async function seed(){try{await api("/api/seed","POST");await loadCases()}catch(e){alert(e.message)}}
+async function investigate(id){try{plan=await api(`/api/cases/${id}/investigate`,"POST");render()}catch(e){alert(e.message)}}
+function render(){document.getElementById("output").textContent=JSON.stringify(plan,null,2);let a=document.getElementById("planActions");a.innerHTML="";if(plan.status==="pending_approval")a.innerHTML='<button onclick="approve()">Approve plan</button>';else if(plan.status==="approved")a.innerHTML='<button onclick="execute()">Execute simulation</button>';else a.innerHTML=`<span class="pill">Plan ${plan.status}</span>`}
+async function approve(){try{plan=await api(`/api/plans/${plan.plan_id}/approve`,"POST");render()}catch(e){alert(e.message)}}
+async function execute(){try{plan=await api(`/api/plans/${plan.plan_id}/execute`,"POST");render();loadCases()}catch(e){alert(e.message)}}
+async function audit(id){try{document.getElementById("output").textContent=JSON.stringify(await api(`/api/cases/${id}/audit`),null,2)}catch(e){alert(e.message)}}
+loadCases();
+</script></body></html>
