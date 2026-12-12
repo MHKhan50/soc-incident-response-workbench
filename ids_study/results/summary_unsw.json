@@ -1,0 +1,122 @@
+{
+ "dataset": "unsw",
+ "train_rows": 82332,
+ "test_rows": 175341,
+ "families": {
+  "Analysis": {
+   "train": 677,
+   "test": 2000
+  },
+  "Backdoor": {
+   "train": 583,
+   "test": 1746
+  },
+  "DoS": {
+   "train": 4089,
+   "test": 12264
+  },
+  "Exploits": {
+   "train": 11132,
+   "test": 33393
+  },
+  "Fuzzers": {
+   "train": 6062,
+   "test": 18184
+  },
+  "Generic": {
+   "train": 18871,
+   "test": 40000
+  },
+  "Reconnaissance": {
+   "train": 3496,
+   "test": 10491
+  },
+  "Shellcode": {
+   "train": 378,
+   "test": 1133
+  },
+  "Worms": {
+   "train": 44,
+   "test": 130
+  }
+ },
+ "target_fpr": 0.01,
+ "results": {
+  "Analysis": {
+   "test_attacks": 2000,
+   "train_attacks": 677,
+   "rf_seen_recall": 0.726,
+   "isolation_forest_recall": 0.005,
+   "rf_unseen_recall": 0.725,
+   "rf_unseen_false_alarm_rate": 0.009053571428571428
+  },
+  "Backdoor": {
+   "test_attacks": 1746,
+   "train_attacks": 583,
+   "rf_seen_recall": 0.9730813287514318,
+   "isolation_forest_recall": 0.003436426116838488,
+   "rf_unseen_recall": 0.9644902634593356,
+   "rf_unseen_false_alarm_rate": 0.008517857142857143
+  },
+  "DoS": {
+   "test_attacks": 12264,
+   "train_attacks": 4089,
+   "rf_seen_recall": 0.9690150032615786,
+   "isolation_forest_recall": 0.003506196999347684,
+   "rf_unseen_recall": 0.9574363992172211,
+   "rf_unseen_false_alarm_rate": 0.009642857142857142
+  },
+  "Exploits": {
+   "test_attacks": 33393,
+   "train_attacks": 11132,
+   "rf_seen_recall": 0.9522953912496631,
+   "isolation_forest_recall": 0.0020663013206360615,
+   "rf_unseen_recall": 0.9411253855598479,
+   "rf_unseen_false_alarm_rate": 0.010892857142857143
+  },
+  "Fuzzers": {
+   "test_attacks": 18184,
+   "train_attacks": 6062,
+   "rf_seen_recall": 0.1792234931808183,
+   "isolation_forest_recall": 0.017487901451825782,
+   "rf_unseen_recall": 0.14226792784865816,
+   "rf_unseen_false_alarm_rate": 0.009178571428571428
+  },
+  "Generic": {
+   "test_attacks": 40000,
+   "train_attacks": 18871,
+   "rf_seen_recall": 0.9976,
+   "isolation_forest_recall": 0.48625,
+   "rf_unseen_recall": 0.226125,
+   "rf_unseen_false_alarm_rate": 0.009410714285714286
+  },
+  "Reconnaissance": {
+   "test_attacks": 10491,
+   "train_attacks": 3496,
+   "rf_seen_recall": 0.9670193499189782,
+   "isolation_forest_recall": 0.0009531979792202841,
+   "rf_unseen_recall": 0.6748641692879611,
+   "rf_unseen_false_alarm_rate": 0.010678571428571428
+  },
+  "Shellcode": {
+   "test_attacks": 1133,
+   "train_attacks": 378,
+   "rf_seen_recall": 0.7872903795233892,
+   "isolation_forest_recall": 0.0,
+   "rf_unseen_recall": 0.6204766107678729,
+   "rf_unseen_false_alarm_rate": 0.0095
+  },
+  "Worms": {
+   "test_attacks": 130,
+   "train_attacks": 44,
+   "rf_seen_recall": 0.9076923076923077,
+   "isolation_forest_recall": 0.0,
+   "rf_unseen_recall": 0.9076923076923077,
+   "rf_unseen_false_alarm_rate": 0.008857142857142857
+  }
+ },
+ "normal_false_alarm_rate": {
+  "rf_all_seen": 0.009446428571428571,
+  "isolation_forest": 0.016714285714285713
+ }
+}

@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Intrusion detectors and unseen attack families: a leave-one-family-out test on NSL-KDD and UNSW-NB15"
+abstract: "Random forests trained without one attack family, and an isolation forest trained on normal traffic only, tested on NSL-KDD and UNSW-NB15 at a 1% false-alarm budget. On NSL-KDD the threshold gives about 10% false alarms on test traffic and held-out families lose recall; on UNSW-NB15 most families are caught almost as well when held out, except Generic, Reconnaissance and Shellcode; the normal-only detector catches few attacks. Includes a synthetic SOC incident-triage workbench."
+version: 0.1.0
+date-released: 2026-12-12
+type: software
+license: MIT
+repository-code: "https://github.com/MHKhan50/soc-incident-response-workbench"
+authors:
+  - family-names: Hussain
+    given-names: Muzammal
+    affiliation: "Independent researcher, Glasgow, United Kingdom"
+    orcid: "https://orcid.org/0009-0001-2570-5686"
+keywords:
+  - intrusion detection
+  - NSL-KDD
+  - UNSW-NB15
+  - generalisation
+  - security operations

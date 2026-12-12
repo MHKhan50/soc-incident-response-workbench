@@ -70,6 +70,60 @@ The benchmark uses four synthetic cases and is a smoke evaluation, not evidence 
 
 See `docs/RESEARCH_PROTOCOL.md`, `docs/ARCHITECTURE.md` and `docs/THREAT_MODEL.md`.
 
+## Real-data study: do intrusion detectors catch attack families they never saw?
+
+`ids_study/ids_study.py` runs a leave-one-family-out test on two public intrusion benchmarks: NSL-KDD (Tavallaee et
+al., 2009; 125,973 training and 22,544 test connections, 4 attack families) and UNSW-NB15 (Moustafa
+and Slay, 2015; 82,332 training and 175,341 test records, 9 families). Data is read from public copies and not
+redistributed here. For each family, a random forest is trained on normal traffic and every other family; an
+isolation forest is trained on normal traffic only. Each alarm threshold is set so that 1% of held-out normal
+training traffic raises an alarm. The table gives the share of test attacks of that family that raise an alarm.
+
+**NSL-KDD** (false alarms on normal *test* traffic: random forest 9.7%, isolation forest 1.2%)
+
+| Family | Train attacks | Test attacks | RF, family seen | RF, family held out | Isolation forest |
+|---|---|---|---|---|---|
+| DoS | 45,927 | 7,458 | 0.96 | 0.79 | 0.71 |
+| Probe | 11,656 | 2,421 | 1.00 | 0.94 | 0.70 |
+| R2L | 995 | 2,754 | 0.42 | 0.20 | 0.01 |
+| U2R | 52 | 200 | 0.85 | 0.71 | 0.14 |
+
+**UNSW-NB15** (false alarms on normal test traffic: random forest 0.9%, isolation forest 1.7%)
+
+| Family | Train attacks | Test attacks | RF, family seen | RF, family held out | Isolation forest |
+|---|---|---|---|---|---|
+| Analysis | 677 | 2,000 | 0.73 | 0.72 | 0.01 |
+| Backdoor | 583 | 1,746 | 0.97 | 0.96 | 0.00 |
+| DoS | 4,089 | 12,264 | 0.97 | 0.96 | 0.00 |
+| Exploits | 11,132 | 33,393 | 0.95 | 0.94 | 0.00 |
+| Fuzzers | 6,062 | 18,184 | 0.18 | 0.14 | 0.02 |
+| Generic | 18,871 | 40,000 | 1.00 | 0.23 | 0.49 |
+| Reconnaissance | 3,496 | 10,491 | 0.97 | 0.67 | 0.00 |
+| Shellcode | 378 | 1,133 | 0.79 | 0.62 | 0.00 |
+| Worms | 44 | 130 | 0.91 | 0.91 | 0.00 |
+
+![NSL-KDD](ids_study/results/ids_nslkdd.png)
+![UNSW-NB15](ids_study/results/ids_unsw.png)
+
+Findings:
+
+1. **A threshold set on training traffic does not hold on NSL-KDD's test traffic.** Set for 1% false alarms, the
+   random forest raises alarms on 9.7% of normal test connections, because the test split was collected
+   differently. On UNSW-NB15 the same rule gives 0.9%. NSL-KDD recall figures therefore come at about ten
+   times the intended false-alarm rate.
+2. **Holding a family out costs recall on NSL-KDD**: DoS 0.96 to 0.79, R2L 0.42 to 0.20, U2R 0.85 to 0.71.
+   R2L is hard even when seen, partly because the test split holds attack types absent from training.
+3. **On UNSW-NB15 most families are caught almost as well when held out** (Analysis, Backdoor, DoS, Exploits,
+   Worms change by at most 0.02). The forest learns "attack versus normal" rather than each family, so these
+   families look alike in the features. The exceptions are Generic (1.00 to 0.23),
+   Reconnaissance (0.97 to 0.67) and Shellcode (0.79 to 0.62). Fuzzers are hard either way (0.18).
+4. **A detector trained on normal traffic alone is not a safety net at a 1% false-alarm budget.** The isolation
+   forest catches 0-2% of most UNSW-NB15 families (49% of Generic) and 1-71% of NSL-KDD families.
+
+Limits: flow features only; one model of each kind with default settings; one seed; family labels as published
+(UNSW-NB15 labels are known to be noisy). Kaggle CPU notebooks: `notebooks/ids_nslkdd_cpu.ipynb`,
+`notebooks/ids_unsw_cpu.ipynb`.
+
 ## Status
 
-Version 0.1.0, prototype. 5 tests pass; the API test runs once the dev extras are installed (`pip install -e ".[dev]"`). Incidents are synthetic; the workbench never scans or touches live systems.
+Version 0.1.0: prototype plus a real-data study on NSL-KDD and UNSW-NB15. 7 tests pass; the API test runs once the dev extras are installed (`pip install -e ".[dev]"`). In the prototype, incidents are synthetic; the workbench never scans or touches live systems.

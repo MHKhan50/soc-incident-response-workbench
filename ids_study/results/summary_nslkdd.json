@@ -1,0 +1,62 @@
+{
+ "dataset": "nslkdd",
+ "train_rows": 125973,
+ "test_rows": 22544,
+ "families": {
+  "DoS": {
+   "train": 45927,
+   "test": 7458
+  },
+  "Probe": {
+   "train": 11656,
+   "test": 2421
+  },
+  "R2L": {
+   "train": 995,
+   "test": 2754
+  },
+  "U2R": {
+   "train": 52,
+   "test": 200
+  }
+ },
+ "target_fpr": 0.01,
+ "results": {
+  "DoS": {
+   "test_attacks": 7458,
+   "train_attacks": 45927,
+   "rf_seen_recall": 0.9621882542236525,
+   "isolation_forest_recall": 0.7067578439259855,
+   "rf_unseen_recall": 0.7931080718691338,
+   "rf_unseen_false_alarm_rate": 0.09381114200391309
+  },
+  "Probe": {
+   "test_attacks": 2421,
+   "train_attacks": 11656,
+   "rf_seen_recall": 1.0,
+   "isolation_forest_recall": 0.7030152829409335,
+   "rf_unseen_recall": 0.9446509706732755,
+   "rf_unseen_false_alarm_rate": 0.08969210174029452
+  },
+  "R2L": {
+   "test_attacks": 2754,
+   "train_attacks": 995,
+   "rf_seen_recall": 0.4153957879448075,
+   "isolation_forest_recall": 0.00980392156862745,
+   "rf_unseen_recall": 0.19825708061002179,
+   "rf_unseen_false_alarm_rate": 0.09854803830707445
+  },
+  "U2R": {
+   "test_attacks": 200,
+   "train_attacks": 52,
+   "rf_seen_recall": 0.85,
+   "isolation_forest_recall": 0.135,
+   "rf_unseen_recall": 0.71,
+   "rf_unseen_false_alarm_rate": 0.0966944701884461
+  }
+ },
+ "normal_false_alarm_rate": {
+  "rf_all_seen": 0.09679744619503655,
+  "isolation_forest": 0.012151168777674802
+ }
+}
