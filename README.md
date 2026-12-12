@@ -1,5 +1,7 @@
 # SOCSentry: SOC Incident Response Workbench
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25132816.svg)](https://doi.org/10.5281/zenodo.25132816)
+
 Version `0.1.0`
 
 A local-first, human-governed Agentic AI workbench for defensive cybersecurity incident triage and response planning.
