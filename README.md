@@ -1,5 +1,7 @@
 # SOCSentry: SOC Incident Response Workbench
 
+[![CI](https://github.com/MHKhan50/soc-incident-response-workbench/actions/workflows/ci.yml/badge.svg)](https://github.com/MHKhan50/soc-incident-response-workbench/actions/workflows/ci.yml)
+
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25132816.svg)](https://doi.org/10.5281/zenodo.25132816)
 
 Version `0.1.0`
@@ -129,6 +131,18 @@ Limits: flow features only; one model of each kind with default settings; one se
 ## Status
 
 Version 0.1.0: prototype plus a real-data study on NSL-KDD and UNSW-NB15. 7 tests pass; the API test runs once the dev extras are installed (`pip install -e ".[dev]"`). In the prototype, incidents are synthetic; the workbench never scans or touches live systems.
+
+## Development
+
+```bash
+make install   # dependencies
+make test      # unit tests
+make lint      # ruff lint and format check
+make run       # socsentry --help
+make docker    # build the image and run the CLI
+```
+
+Every push runs lint and tests on Python 3.10 and 3.12 (GitHub Actions).
 
 ## Authors
 

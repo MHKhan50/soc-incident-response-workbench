@@ -1,14 +1,18 @@
 from uuid import uuid4
+
 from . import db
-from .models import Incident, AuditEvent
 from .agents.pipeline import build_plan
+from .models import AuditEvent, Incident
 from .scenarios import SCENARIOS
 
+
 def audit(case_id, event_type, detail):
-    event = AuditEvent(event_id=f"AUD-{uuid4().hex[:12]}", case_id=case_id,
-                       event_type=event_type, detail=detail)
+    event = AuditEvent(
+        event_id=f"AUD-{uuid4().hex[:12]}", case_id=case_id, event_type=event_type, detail=detail
+    )
     db.put("audit", event.event_id, event.model_dump())
     return event
+
 
 def seed():
     db.init_db()
@@ -17,13 +21,16 @@ def seed():
         audit(case.case_id, "case_seeded", "Synthetic scenario loaded.")
     return len(SCENARIOS)
 
+
 def list_cases():
     db.init_db()
     return db.all_rows("cases")
 
+
 def get_case(case_id):
     db.init_db()
     return db.get("cases", case_id)
+
 
 def investigate(case_id):
     payload = get_case(case_id)
@@ -35,12 +42,16 @@ def investigate(case_id):
     payload["status"] = "investigated"
     payload["evidence"] = [item.model_dump() for item in evidence]
     db.put("cases", case_id, payload)
-    audit(case_id, "investigation_completed", f"Plan {plan.plan_id} created; risk={plan.risk_score}.")
+    audit(
+        case_id, "investigation_completed", f"Plan {plan.plan_id} created; risk={plan.risk_score}."
+    )
     return plan.model_dump()
+
 
 def get_plan(plan_id):
     db.init_db()
     return db.get("plans", plan_id)
+
 
 def approve(plan_id):
     plan = get_plan(plan_id)
@@ -55,6 +66,7 @@ def approve(plan_id):
     audit(plan["case_id"], "human_approved", f"Operator approved {plan_id}.")
     return plan
 
+
 def execute(plan_id):
     plan = get_plan(plan_id)
     if not plan:
@@ -65,16 +77,21 @@ def execute(plan_id):
         raise ValueError("Safety invariant violated; execution blocked.")
     plan["status"] = "executed"
     db.put("plans", plan_id, plan)
-    audit(plan["case_id"], "simulation_executed", "Simulation recorded; no external systems contacted.")
+    audit(
+        plan["case_id"],
+        "simulation_executed",
+        "Simulation recorded; no external systems contacted.",
+    )
     return plan
+
 
 def audit_for_case(case_id):
     db.init_db()
     return db.for_case("audit", case_id)
 
+
 def export_case(case_id):
     case = get_case(case_id)
     if not case:
         raise KeyError(case_id)
-    return {"case": case, "plans": db.for_case("plans", case_id),
-            "audit": audit_for_case(case_id)}
+    return {"case": case, "plans": db.for_case("plans", case_id), "audit": audit_for_case(case_id)}

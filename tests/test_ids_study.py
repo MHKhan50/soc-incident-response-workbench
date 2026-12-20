@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "ids_study"))
-import ids_study as ids  # noqa: E402
+import ids_study as ids
 
 
 def _fake(n=1500, seed=0):
@@ -13,8 +13,14 @@ def _fake(n=1500, seed=0):
     fam = rng.choice(["normal", "A", "B"], size=n, p=[0.6, 0.25, 0.15])
     x1 = rng.normal(0, 1, n) + np.where(fam == "A", 4, 0)
     x2 = rng.normal(0, 1, n) + np.where(fam == "B", 4, 0)
-    return pd.DataFrame({"x1": np.abs(x1) * 10, "x2": np.abs(x2) * 10,
-                         "proto": rng.choice(["tcp", "udp"], n), "family": fam})
+    return pd.DataFrame(
+        {
+            "x1": np.abs(x1) * 10,
+            "x2": np.abs(x2) * 10,
+            "proto": rng.choice(["tcp", "udp"], n),
+            "family": fam,
+        }
+    )
 
 
 def test_nsl_mapping():

@@ -1,11 +1,14 @@
 import pytest
+
 from socsentry import db, service
+
 
 @pytest.fixture(autouse=True)
 def isolated_db(tmp_path, monkeypatch):
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "test.db")
     db.init_db()
     yield
+
 
 def test_human_approval_is_required():
     service.seed()
@@ -15,9 +18,11 @@ def test_human_approval_is_required():
     assert service.approve(plan["plan_id"])["status"] == "approved"
     assert service.execute(plan["plan_id"])["status"] == "executed"
 
+
 def test_unknown_case_rejected():
     with pytest.raises(KeyError):
         service.investigate("INC-UNKNOWN")
+
 
 def test_audit_trail_records_investigation():
     service.seed()

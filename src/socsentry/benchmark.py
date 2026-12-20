@@ -1,6 +1,8 @@
 from statistics import mean
-from .scenarios import SCENARIOS
+
 from .agents.pipeline import build_plan
+from .scenarios import SCENARIOS
+
 
 def run_benchmark():
     scores, refs, passed, baseline = [], [], 0, []
@@ -16,9 +18,12 @@ def run_benchmark():
         "staged_agent": {
             "mean_risk_score": round(mean(scores), 2),
             "mean_evidence_reference_count": round(mean(refs), 2),
-            "verifier_pass_rate": round(passed / len(SCENARIOS), 3)
+            "verifier_pass_rate": round(passed / len(SCENARIOS), 3),
         },
         "single_pass_baseline": {"mean_risk_score": round(mean(baseline), 2)},
-        "limitations": ["Synthetic cases only.", "Heuristic scores are not calibrated probabilities.",
-                        "Small smoke benchmark; no real-world efficacy claim."]
+        "limitations": [
+            "Synthetic cases only.",
+            "Heuristic scores are not calibrated probabilities.",
+            "Small smoke benchmark; no real-world efficacy claim.",
+        ],
     }
