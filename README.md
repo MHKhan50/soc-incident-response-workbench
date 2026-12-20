@@ -129,3 +129,9 @@ Limits: flow features only; one model of each kind with default settings; one se
 ## Status
 
 Version 0.1.0: prototype plus a real-data study on NSL-KDD and UNSW-NB15. 7 tests pass; the API test runs once the dev extras are installed (`pip install -e ".[dev]"`). In the prototype, incidents are synthetic; the workbench never scans or touches live systems.
+
+## Authors
+
+**Muzammal Hussain**
+
+Software engineer, data scientist and AI researcher based in Glasgow, United Kingdom (ORCID: [0009-0001-2570-5686](https://orcid.org/0009-0001-2570-5686)).
