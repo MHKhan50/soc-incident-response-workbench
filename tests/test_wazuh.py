@@ -88,4 +88,7 @@ def test_ingest_is_idempotent_and_report_in_both_languages(tmp_path, monkeypatch
     case = service.get_case(cid)
     ur, en = render(case, plan, "ur-roman"), render(case, plan, "en")
     assert "Khatra: Zyada" in ur.replace("**", "") and "manzoori" in ur
+    assert (
+        "login KAMYAB ho gaya" in ur and "web-server-01 pe 14 alerts, IP 185.220.101.45 se." in ur
+    )
     assert "Risk: High" in en.replace("**", "") and "approval" in en
