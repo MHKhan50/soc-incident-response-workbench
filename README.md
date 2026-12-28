@@ -9,7 +9,8 @@ Version `0.1.0`
 A local-first, human-governed Agentic AI workbench for defensive cybersecurity incident triage and response planning.
 
 ## Safety boundary
-This is a research and training simulator. It uses synthetic incidents and local SQLite storage only. It does not scan networks, access endpoints, run shell commands, quarantine real files, block accounts, or connect to production systems. All response actions are simulated and require explicit human approval.
+It reads alerts and plans responses; it never acts. Input is either the built-in synthetic scenarios or a Wazuh
+`alerts.json` export, read as a file. Storage is local SQLite. It does not scan networks, access endpoints, run shell commands, quarantine real files, block accounts, or connect to production systems. All response actions are simulated and require explicit human approval.
 
 ## Features
 - FastAPI service and interactive API documentation
@@ -18,6 +19,38 @@ This is a research and training simulator. It uses synthetic incidents and local
 - Human approval gate and simulated execution
 - Four synthetic scenarios: credential stuffing, suspicious script, ransomware-like activity, possible data exfiltration
 - SQLite persistence, audit trail, JSON export, CLI and tests
+
+## Real alerts: Wazuh
+
+[Wazuh](https://wazuh.com) is the free, open-source SIEM that small companies and managed security providers can
+run without licence fees. Its manager writes every alert to `/var/ossec/logs/alerts/alerts.json`, one JSON object
+per line. SOCSentry turns that file into cases:
+
+```bash
+socsentry ingest-wazuh /path/to/alerts.json            # or the sample: examples/wazuh-alerts-sample.json
+socsentry list
+socsentry investigate WZ-1220-CA6858
+socsentry report WZ-1220-CA6858 --lang ur-roman         # or --lang en
+```
+
+- **Grouping:** alerts from the same host and source IP (or rule group) within 30 minutes form one case
+  (`--window`); alerts below rule level 3 are ignored (`--min-level`). Re-reading a file adds no duplicates.
+- **Evidence:** one item per distinct Wazuh rule, highest level first, each pointing to the rule id and the time
+  of its first alert.
+- **Category** comes from the MITRE ATT&CK tactics Wazuh attaches to its rules (Impact, Exfiltration, Lateral
+  Movement, Credential Access...), then from rule groups (authentication, web attack, vulnerability, file
+  integrity).
+- **Risk** is a sum the analyst can check by hand, printed in the finding: rule level (up to 50) + volume (up to
+  15) + the most damaging tactic (up to 25) + a known CVE (10) + a successful login after failures (20) + a file
+  named like a ransom note (20), capped at 100.
+- **Plan:** actions for that category (for example "review affected accounts" and "recommend blocking the source
+  IP" for a brute force that ended in a login). Every action is a recommendation, simulated and approval-gated.
+- **Owner report** in English or Roman Urdu, filled only from the case and the plan, for the person who has to
+  say yes.
+
+On the sample file: an SSH brute force from one IP that ends in a successful login is **high (72)**; file changes
+with a ransom-note-like file are **high (75)**; a CVE on the firewall is **medium (43)**; blocked SQL injection
+attempts (HTTP 403) are **low (27)**.
 
 ## macOS setup
 ```bash
@@ -39,6 +72,14 @@ socsentry list
 socsentry investigate INC-1001
 socsentry export INC-1001 --out reports/INC-1001.json
 ```
+
+## Limits
+- The Wazuh reader has been tested on the documented alert format and the sample file, not yet on a live
+  deployment; field names from custom decoders may need a mapping.
+- Grouping is by host and source within a time window; an attack spread across many hosts shows as several cases.
+- The risk weights are set by hand and are not calibrated on labelled incidents; treat the score as an ordering
+  aid, not a probability.
+- The ransom-note check looks at file names in the alert text only.
 
 ## Workflow
 1. Load synthetic cases.

@@ -22,6 +22,22 @@ def seed():
     return len(SCENARIOS)
 
 
+def ingest_wazuh(path, window_min=30, min_level=3):
+    """Reads a Wazuh alerts.json file and stores one case per grouped incident. Re-reading the same file
+    adds nothing new (the case id comes from host, source and first time)."""
+    from .wazuh import incidents_from_file
+
+    db.init_db()
+    new = 0
+    for inc in incidents_from_file(path, window_min, min_level):
+        if db.get("cases", inc.case_id):
+            continue
+        db.put("cases", inc.case_id, inc.model_dump())
+        audit(inc.case_id, "case_ingested", f"From Wazuh alerts ({len(inc.raw_alerts)} alerts).")
+        new += 1
+    return new
+
+
 def list_cases():
     db.init_db()
     return db.all_rows("cases")

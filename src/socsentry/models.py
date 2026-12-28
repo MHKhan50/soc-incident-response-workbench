@@ -27,6 +27,11 @@ class Incident(BaseModel):
     indicators: list[str] = Field(default_factory=list)
     status: str = "new"
     created_at: str = Field(default_factory=now)
+    source: str = "synthetic"  # synthetic | wazuh
+    first_seen: str = ""
+    last_seen: str = ""
+    mitre_tactics: list[str] = Field(default_factory=list)
+    raw_alerts: list[dict] = Field(default_factory=list)
 
 
 class Finding(BaseModel):
