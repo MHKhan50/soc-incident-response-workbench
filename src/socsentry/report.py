@@ -53,6 +53,23 @@ ACTION_UR = {
 }
 
 
+def when(case: Dict, ur: bool) -> str:
+    """'20 Dec 2026, 02:10 to 02:24 (UTC)' instead of raw ISO timestamps."""
+    from datetime import datetime, timezone
+
+    try:
+        a = datetime.fromisoformat(case.get("first_seen") or case["created_at"]).astimezone(
+            timezone.utc
+        )
+        b = datetime.fromisoformat(
+            case.get("last_seen") or case.get("first_seen") or case["created_at"]
+        ).astimezone(timezone.utc)
+    except ValueError:
+        return f"{case.get('first_seen') or case['created_at']}"
+    end = b.strftime("%H:%M") if a.date() == b.date() else b.strftime("%d %b %Y, %H:%M")
+    return f"{a.strftime('%d %b %Y, %H:%M')} {'se' if ur else 'to'} {end} (UTC)"
+
+
 def render(case: Dict, plan: Dict, lang: str = "en") -> str:
     ur = lang == "ur-roman"
     i = 1 if ur else 0
@@ -85,7 +102,7 @@ def render(case: Dict, plan: Dict, lang: str = "en") -> str:
             f"**Khatra:** {lvl} ({plan['risk_score']}/100)",
             *[f"**Ahem:** {w}" for w in warn],
             f"**Kya hua:** {what}",
-            f"**Waqt:** {case.get('first_seen') or case['created_at']} se {case.get('last_seen') or ''}",
+            f"**Waqt:** {when(case, True)}",
             "",
             "## Saboot",
             "",
@@ -95,7 +112,7 @@ def render(case: Dict, plan: Dict, lang: str = "en") -> str:
             f"**Risk:** {lvl} ({plan['risk_score']}/100)",
             *[f"**Important:** {w}" for w in warn],
             f"**What happened:** {case['description']}",
-            f"**When:** {case.get('first_seen') or case['created_at']} to {case.get('last_seen') or ''}",
+            f"**When:** {when(case, False)}",
             "",
             "## Evidence",
             "",
