@@ -59,10 +59,32 @@ def render(case: Dict, plan: Dict, lang: str = "en") -> str:
     cat = CAT.get(case["category"], (case["category"], case["category"]))[i]
     lvl = LEVEL[plan["risk_level"]][i]
     lines: List[str] = [f"# {case['case_id']}: {cat}", ""]
+    ind = {i.split("=", 1)[0]: i.split("=", 1)[1] for i in case.get("indicators", []) if "=" in i}
+    n_alerts = len(case.get("raw_alerts") or [])
+    what = case["description"]
+    if ur and n_alerts:
+        what = f"{ind.get('host', 'server')} pe {n_alerts} alerts" + (
+            f", IP {ind['source_ip']} se." if "source_ip" in ind else "."
+        )
+    warn = []
+    if "success_after_failures" in ind:
+        who = ind["success_after_failures"]
+        warn.append(
+            f"Nakaam koshishon ke BAAD account '{who}' se login KAMYAB ho gaya."
+            if ur
+            else f"After the failed attempts, a login as '{who}' SUCCEEDED."
+        )
+    if "ransom_note_like_file" in ind:
+        warn.append(
+            "Ransom note jaisi file bani hai."
+            if ur
+            else "A file named like a ransom note was created."
+        )
     if ur:
         lines += [
             f"**Khatra:** {lvl} ({plan['risk_score']}/100)",
-            f"**Kya hua:** {case['description']}",
+            *[f"**Ahem:** {w}" for w in warn],
+            f"**Kya hua:** {what}",
             f"**Waqt:** {case.get('first_seen') or case['created_at']} se {case.get('last_seen') or ''}",
             "",
             "## Saboot",
@@ -71,6 +93,7 @@ def render(case: Dict, plan: Dict, lang: str = "en") -> str:
     else:
         lines += [
             f"**Risk:** {lvl} ({plan['risk_score']}/100)",
+            *[f"**Important:** {w}" for w in warn],
             f"**What happened:** {case['description']}",
             f"**When:** {case.get('first_seen') or case['created_at']} to {case.get('last_seen') or ''}",
             "",
