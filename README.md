@@ -8,17 +8,7 @@ Version `0.1.0`
 
 A local-first, human-governed Agentic AI workbench for defensive cybersecurity incident triage and response planning.
 
-## Safety boundary
-It reads alerts and plans responses; it never acts. Input is either the built-in synthetic scenarios or a Wazuh
-`alerts.json` export, read as a file. Storage is local SQLite. It does not scan networks, access endpoints, run shell commands, quarantine real files, block accounts, or connect to production systems. All response actions are simulated and require explicit human approval.
-
-## Features
-- FastAPI service and interactive API documentation
-- Browser dashboard
-- Staged agents: Investigator, Risk Analyst, Response Planner, Independent Verifier
-- Human approval gate and simulated execution
-- Four synthetic scenarios: credential stuffing, suspicious script, ransomware-like activity, possible data exfiltration
-- SQLite persistence, audit trail, JSON export, CLI and tests
+**Main finding (real data):** A threshold set on training traffic does not hold on NSL-KDD's test traffic.
 
 ## Real alerts: Wazuh
 
@@ -51,69 +41,6 @@ socsentry report WZ-1220-CA6858 --lang ur-roman         # or --lang en
 On the sample file: an SSH brute force from one IP that ends in a successful login is **high (72)**; file changes
 with a ransom-note-like file are **high (75)**; a CVE on the firewall is **medium (43)**; blocked SQL injection
 attempts (HTTP 403) are **low (27)**.
-
-## macOS setup
-```bash
-cd soc-incident-response-workbench
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-pip install -e ".[dev]"
-socsentry seed
-socsentry serve
-```
-Open http://127.0.0.1:8000 and http://127.0.0.1:8000/docs.
-
-Second terminal:
-```bash
-cd soc-incident-response-workbench
-source .venv/bin/activate
-socsentry list
-socsentry investigate INC-1001
-socsentry export INC-1001 --out reports/INC-1001.json
-```
-
-## Limits
-- The Wazuh reader has been tested on the documented alert format and the sample file, not yet on a live
-  deployment; field names from custom decoders may need a mapping.
-- Grouping is by host and source within a time window; an attack spread across many hosts shows as several cases.
-- The risk weights are set by hand and are not calibrated on labelled incidents; treat the score as an ordering
-  aid, not a probability.
-- The ransom-note check looks at file names in the alert text only.
-
-## Workflow
-1. Load synthetic cases.
-2. Run an investigation.
-3. Review findings, risk score and response plan.
-4. Approve the plan as the human operator.
-5. Execute the plan in simulation only.
-6. Inspect the audit trail or export the case.
-
-## API
-- `GET /api/health`
-- `GET /api/cases`
-- `GET /api/cases/{case_id}`
-- `POST /api/seed`
-- `POST /api/cases/{case_id}/investigate`
-- `GET /api/plans/{plan_id}`
-- `POST /api/plans/{plan_id}/approve`
-- `POST /api/plans/{plan_id}/execute`
-- `GET /api/cases/{case_id}/audit`
-- `GET /api/cases/{case_id}/export`
-
-## Evaluation
-```bash
-pytest -q
-socsentry benchmark
-```
-The benchmark uses four synthetic cases and is a smoke evaluation, not evidence of real-world security efficacy. Risk scores are transparent heuristics, not calibrated probabilities.
-
-## Research questions
-- Does staged investigation improve evidence coverage versus a single-pass baseline?
-- How often does independent verification detect unsafe or unsupported plans?
-- How does a human approval gate affect simulated response execution?
-
-See `docs/RESEARCH_PROTOCOL.md`, `docs/ARCHITECTURE.md` and `docs/THREAT_MODEL.md`.
 
 ## Real-data study: do intrusion detectors catch attack families they never saw?
 
@@ -169,9 +96,86 @@ Limits: flow features only; one model of each kind with default settings; one se
 (UNSW-NB15 labels are known to be noisy). Kaggle CPU notebooks: `notebooks/ids_nslkdd_cpu.ipynb`,
 `notebooks/ids_unsw_cpu.ipynb`.
 
-## Status
+## Safety boundary
+It reads alerts and plans responses; it never acts. Input is either the built-in synthetic scenarios or a Wazuh
+`alerts.json` export, read as a file. Storage is local SQLite. It does not scan networks, access endpoints, run shell commands, quarantine real files, block accounts, or connect to production systems. All response actions are simulated and require explicit human approval.
 
-Version 0.1.0: prototype plus a real-data study on NSL-KDD and UNSW-NB15. 7 tests pass; the API test runs once the dev extras are installed (`pip install -e ".[dev]"`). In the prototype, incidents are synthetic; the workbench never scans or touches live systems.
+## Features
+- FastAPI service and interactive API documentation
+- Browser dashboard
+- Staged agents: Investigator, Risk Analyst, Response Planner, Independent Verifier
+- Human approval gate and simulated execution
+- Four synthetic scenarios: credential stuffing, suspicious script, ransomware-like activity, possible data exfiltration
+- SQLite persistence, audit trail, JSON export, CLI and tests
+
+## macOS setup
+```bash
+cd soc-incident-response-workbench
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -e ".[dev]"
+socsentry seed
+socsentry serve
+```
+Open http://127.0.0.1:8000 and http://127.0.0.1:8000/docs.
+
+Second terminal:
+```bash
+cd soc-incident-response-workbench
+source .venv/bin/activate
+socsentry list
+socsentry investigate INC-1001
+socsentry export INC-1001 --out reports/INC-1001.json
+```
+
+## Workflow
+1. Load synthetic cases.
+2. Run an investigation.
+3. Review findings, risk score and response plan.
+4. Approve the plan as the human operator.
+5. Execute the plan in simulation only.
+6. Inspect the audit trail or export the case.
+
+## API
+- `GET /api/health`
+- `GET /api/cases`
+- `GET /api/cases/{case_id}`
+- `POST /api/seed`
+- `POST /api/cases/{case_id}/investigate`
+- `GET /api/plans/{plan_id}`
+- `POST /api/plans/{plan_id}/approve`
+- `POST /api/plans/{plan_id}/execute`
+- `GET /api/cases/{case_id}/audit`
+- `GET /api/cases/{case_id}/export`
+
+## Evaluation
+```bash
+pytest -q
+socsentry benchmark
+```
+The benchmark uses four synthetic cases and is a smoke evaluation, not evidence of real-world security efficacy. Risk scores are transparent heuristics, not calibrated probabilities.
+
+## Limits
+- The Wazuh reader has been tested on the documented alert format and the sample file, not yet on a live
+  deployment; field names from custom decoders may need a mapping.
+- Grouping is by host and source within a time window; an attack spread across many hosts shows as several cases.
+- The risk weights are set by hand and are not calibrated on labelled incidents; treat the score as an ordering
+  aid, not a probability.
+- The ransom-note check looks at file names in the alert text only.
+
+- **Real-data study:** Flow features only; one model of each kind with default settings; one seed; family labels as published (UNSW-NB15 labels are known to be noisy).
+- **Prototype:** In the prototype, incidents are synthetic; the workbench never scans or touches live systems.
+
+## Roadmap
+
+Open questions:
+
+- Does staged investigation improve evidence coverage versus a single-pass baseline?
+- How often does independent verification detect unsafe or unsupported plans?
+- How does a human approval gate affect simulated response execution?
+
+See `docs/RESEARCH_PROTOCOL.md`, `docs/ARCHITECTURE.md` and `docs/THREAT_MODEL.md`.
 
 ## Development
 
