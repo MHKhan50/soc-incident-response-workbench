@@ -10,6 +10,16 @@ A local-first, human-governed Agentic AI workbench for defensive cybersecurity i
 
 **Main finding (real data):** A threshold set on training traffic does not hold on NSL-KDD's test traffic.
 
+## Easy start (no terminal needed)
+
+1. Download this repository (green **Code** button → **Download ZIP**) and unzip it, or clone it.
+2. On a Mac, double-click **`start.command`** (the first time, right-click → Open, because it was downloaded).
+   On Windows or Linux, run the same steps by hand: `pip install -e .` then `(socsentry seed >/dev/null 2>&1; sleep 3; open "http://127.0.0.1:8000" 2>/dev/null || xdg-open "http://127.0.0.1:8000" 2>/dev/null) &
+socsentry serve`.
+3. The page opens in your browser.
+
+The page opens at http://127.0.0.1:8000 with the built-in example cases loaded; nothing is sent anywhere and no action runs without your approval.
+
 ## Real alerts: Wazuh
 
 [Wazuh](https://wazuh.com) is the free, open-source SIEM that small companies and managed security providers can
