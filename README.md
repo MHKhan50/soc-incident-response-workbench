@@ -204,3 +204,25 @@ Every push runs lint and tests on Python 3.10 and 3.12 (GitHub Actions).
 **Muzammal Hussain**
 
 Software engineer, data scientist and AI researcher based in Glasgow, United Kingdom (ORCID: [0009-0001-2570-5686](https://orcid.org/0009-0001-2570-5686)).
+
+## Case work across security tools
+
+```bash
+python -m socsentry.casework_cli examples/casework/defender.json examples/casework/elastic.ndjson \
+    examples/casework/splunk.csv --intel examples/casework/misp.json --intel examples/casework/abuseipdb.csv \
+    --org "Example Ltd" --out out
+```
+
+- reads alert exports from Elastic, Splunk, Microsoft Defender, CrowdStrike, Wazuh and LogTriage (`cases.json`), and
+  recognises the tool by itself
+- joins alerts that share a host, account, address or indicator into cases, with a timeline and the affected
+  systems and accounts
+- pulls out indicators (IPs, hashes, domains) and matches them against threat-intel lists you saved (MISP events,
+  AbuseIPDB lists); an optional live AbuseIPDB lookup uses your own key
+- phishing, ransomware and account-takeover playbooks laid out by the NIST SP 800-61 phases; every containment step
+  is a proposal that an approver must accept
+- a management summary, a post-incident review template, and a draft for the ICO's 72-hour personal-data-breach
+  report (a draft for the data protection lead; nothing is sent)
+- MTTD and MTTR, analyst workload with overload flags, agreement between the tool's severity and the analyst's
+- roles (viewer, analyst, lead, admin) with a hash-chained audit log of every attempt, and a dashboard in the four
+  project colours

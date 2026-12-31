@@ -1,0 +1,37 @@
+{
+ "value": [
+  {
+   "title": "Unfamiliar sign-in properties",
+   "severity": "medium",
+   "createdDateTime": "2026-12-21T09:02:00Z",
+   "computerDnsName": "lap-07",
+   "mitreTechniques": [
+    "T1078"
+   ],
+   "evidence": [
+    {
+     "userAccount": {
+      "accountName": "sara"
+     },
+     "ipAddress": "198.51.100.23"
+    }
+   ]
+  },
+  {
+   "title": "New admin added after sign-in",
+   "severity": "high",
+   "createdDateTime": "2026-12-21T09:30:00Z",
+   "computerDnsName": "dc01",
+   "mitreTechniques": [
+    "T1098"
+   ],
+   "evidence": [
+    {
+     "userAccount": {
+      "accountName": "sara"
+     }
+    }
+   ]
+  }
+ ]
+}
