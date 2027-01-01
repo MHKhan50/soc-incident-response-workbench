@@ -199,6 +199,18 @@ make docker    # build the image and run the CLI
 
 Every push runs lint and tests on Python 3.10 and 3.12 (GitHub Actions).
 
+
+## Use it as an MCP server
+
+MCP (Model Context Protocol) is the open standard agents and AI apps use to find and call each other's tools.
+`socsentry-mcp` (or `python -m socsentry.mcp_server`) starts SOCSentry as an MCP server over stdio, with no extra
+packages: listing cases, investigating, Wazuh ingest, reports, export and casework become tools for MUAVİN or any
+MCP client. Approving and executing a response plan are not offered; a person does those in SOCSentry.
+
+```json
+{"mcpServers": {"socsentry": {"command": "socsentry-mcp"}}}
+```
+
 ## Authors
 
 **Muzammal Hussain**
